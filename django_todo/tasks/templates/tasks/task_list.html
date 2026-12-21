@@ -1,0 +1,63 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Tasks — To-do list</title>
+  <link rel="stylesheet" href="{% static 'tasks/style.css' %}">
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div class="eyebrow">YOUR PERSONAL SPACE</div>
+      <h1>My tasks<span>.</span></h1>
+      <p class="subtitle">A little progress each day adds up.</p>
+    </header>
+
+    <section class="panel" aria-label="To-do list">
+      <form class="add-form" method="post">
+        {% csrf_token %}
+        {{ form.title }}
+        <button type="submit">Add task <span aria-hidden="true">＋</span></button>
+      </form>
+
+      <div class="stats">
+        <div><strong>{{ total_count }}</strong><span>Total</span></div>
+        <div><strong>{{ active_count }}</strong><span>To do</span></div>
+        <div><strong>{{ done_count }}</strong><span>Completed</span></div>
+      </div>
+
+      <div class="list-heading">
+        <h2>Today’s list</h2>
+        <span>{{ active_count }} remaining</span>
+      </div>
+
+      <div class="tasks">
+        {% for task in tasks %}
+          <article class="task {% if task.completed %}is-complete{% endif %}">
+            <form method="post" action="{% url 'toggle_task' task.pk %}">
+              {% csrf_token %}
+              <button class="check" type="submit" aria-label="{% if task.completed %}Mark as not completed{% else %}Mark as completed{% endif %}">
+                {% if task.completed %}✓{% endif %}
+              </button>
+            </form>
+            <span class="task-title">{{ task.title }}</span>
+            <form method="post" action="{% url 'delete_task' task.pk %}" onsubmit="return confirm('Delete this task?');">
+              {% csrf_token %}
+              <button class="delete" type="submit" aria-label="Delete {{ task.title }}">×</button>
+            </form>
+          </article>
+        {% empty %}
+          <div class="empty">
+            <div class="empty-icon">✦</div>
+            <h3>Nothing on your list yet</h3>
+            <p>Add a task above and make today count.</p>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+    <footer>Keep it simple. Keep moving.</footer>
+  </main>
+</body>
+</html>
